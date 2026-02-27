@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    }
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 40px;
+      padding: 40px;
+      color: white;
+    }
+    .toop {
+      display: flex;
+      gap: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px 30px;
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+    }
+    input {
+      padding: 15px;
+      width: 200px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 30px;
+      border: none;
+      color: white;
+      font-size: 16px;
+    }
+    input:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.3);
+    }
+    ::placeholder {
+      color: #eee;
+    }
+    select {
+      width: 200px;
+      border-radius: 30px;
+      height: 50px;
+      padding: 10px;
+      border: none;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      font-size: 16px;
+    }
+    button {
+      width: 200px;
+      border-radius: 30px;
+      height: 50px;
+      border: none;
+      background: linear-gradient(450deg, #00c6ff, #0072ff);
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      transform: scale(1.05);
+    }
+    .boxes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 25px;
+      width: 1400px;
+    }
+    .box {
+      background: white;
+      color: black;
+      padding: 25px;
+      border-radius: 20px;
+      transition: 0.3s;
+      box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.3);
+    }
+    .box:hover {
+      transform: translateY(-10px);
+      box-shadow: 0px 20px 40px rgba(0, 0, 0, 0.4);
+    }
+    .box h1 {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+    .box p {
+      font-size: 14px;
+      color: gray;
+      margin-bottom: 20px;
+    }
+    .box button {
+      background: linear-gradient(45deg, #00e676, #00c853);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 20px;
+      width: auto;
+      height: auto;
+    }
+    .box button:hover {
+      transform: scale(1.1);
+    }
+  </style>
+  <body>
+    <div class="container">
+      <div class="toop">
+        <input type="text" placeholder="Search..." />
+        <select name="" id="">
+          <option value="Location">Location</option>
+          <option value="Stuttgart">Stuttgart</option>
+          <option value="Berlin">Berlin</option>
+          <option value="Munich">Munich</option>
+          <option value="Garching">Garching</option>
+          <option value="Hamburg">Hamburg</option>
+          <option value="Osnabruck">Osnabruck</option>
+          <option value="Idar-Oberstein">Idar-Oberstein</option>
+          <option value="Hildesheim">Hildesheim</option>
+          <option value="Duisburg">Duisburg</option>
+        </select>
+        <button
+          id="fav"
+          style="
+            width: 150px;
+            border-radius: 20px;
+            height: 50px;
+            border: none;
+            background-color: cadetblue;
+            color: #fff;
+          "
+        >
+          Favourites
+        </button>
+      </div>
+      <div class="boxes"></div>
+    </div>
+    <script>
+      let url = `https://www.arbeitnow.com/api/job-board-api`;
+      let input = document.querySelector("input");
+      let boxes = document.querySelector(".boxes");
+      let select = document.querySelector("select");
+      const favBtn = document.querySelector("#fav");
+
+      window.addEventListener("load", async function add() {
+        boxes.innerHTML = "";
+        let promise = await fetch(url);
+        let data = await promise.json();
+        console.log(data);
+        for (let i = 0; i < data.data.length; i++) {
+          const div = document.createElement("div");
+          div.innerHTML = `<div class="box">
+        <h1>${data.data[i].title}</h1>
+        <p>Description: ${data.data[i].slug}</p>
+        <button
+          style="
+            background-color: white;
+            color: black;
+            padding: 10px;
+            border-radius: 30px;
+          "
+        >
+          Add to Favourites
+        </button>
+      </div>`;
+          boxes.appendChild(div);
+          input.addEventListener("keyup", function (e) {
+            if (e.key === "Enter") {
+              let value = input.valur.toLowerCase();
+              if (data.data[i].title.toLowerCase().includes(value)) {
+                boxes.innerHTML = "";
+                const div2 = document.createElement("div");
+                div2.innerHTML = `<div class="box">
+        <h1>${data.data[i].title}</h1>
+        <p>Description: ${data.data[i].slug}</p>
+        </div>`;
+                boxes.appendChild(div2);
+              }
+            }
+            if (e.key === "Backspace" && input.value.length === 1) {
+              let div2 = document.createElement("div");
+              div2.innerHTML = `<div class="box">
+        <h1>${data.data[i].title}</h1>
+        <p>Description: ${data.data[i].slug}</p>
+        </div>`;
+              boxes.appendChild(div2);
+            }
+          });
+          select.addEventListener("click", function () {
+            let selected = select.value;
+            if (data.data[i].location == selected) {
+              boxes.innerHTML = "";
+              let div2 = document.createElement("div");
+              div2.innerHTML = `<div class="box">
+        <h1>${data.data[i].title}</h1>
+        <p>Description: ${data.data[i].slug}</p>
+        </div>`;
+              boxes.appendChild(div2);
+            }
+          });
+          const button = div.querySelector("button");
+          const p = div.querySelector("p");
+          button.addEventListener("click", () => {
+            button.textContent = "Added to favourites";
+            button.style.backgroundColor = "cyan";
+          });
+        }
+      });
+    </script>
+  </body>
+</html>
